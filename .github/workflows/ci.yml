@@ -1,0 +1,12 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: c++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror can_ecu.cpp -o can_ecu
+      - run: python3 -m unittest -v test_can_ecu
+      - run: c++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all can_ecu.cpp -o can_ecu_asan && CAN_ECU=./can_ecu_asan python3 -m unittest -q test_can_ecu
